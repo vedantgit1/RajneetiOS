@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-base-950: #05070b;
+  --color-base-900: #0a0e15;
+  --color-base-850: #0e1420;
+  --color-base-800: #131a28;
+  --color-base-700: #1c2436;
+  --color-base-600: #2a3448;
+  --color-base-500: #414f6b;
+  --color-base-400: #6b7997;
+  --color-base-300: #96a2ba;
+  --color-base-200: #c2cad9;
+  --color-base-100: #e7eaf1;
+  --color-base-50: #f5f6fa;
+
+  --color-gold-600: #a97c1f;
+  --color-gold-500: #c9982e;
+  --color-gold-400: #e0b354;
+  --color-gold-300: #edc879;
+
+  --color-teal-500: #1fa387;
+  --color-teal-400: #34c19f;
+
+  --color-rose-500: #d9484f;
+  --color-rose-400: #e8676d;
+
+  --color-azure-500: #3b7ddb;
+  --color-azure-400: #5c9aec;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: radial-gradient(1200px 800px at 100% -10%, rgba(201,152,46,0.06), transparent 60%),
+              radial-gradient(1000px 700px at -10% 110%, rgba(59,125,219,0.06), transparent 60%),
+              var(--color-base-950);
+  color: var(--color-base-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-base-600); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-base-500); }
+
+.glass {
+  background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.015));
+  border: 1px solid rgba(255,255,255,0.07);
+  backdrop-filter: blur(20px);
+}
+
+.gold-text {
+  background: linear-gradient(120deg, var(--color-gold-300), var(--color-gold-500));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(217,72,79,0.5); }
+  100% { box-shadow: 0 0 0 10px rgba(217,72,79,0); }
+}
+.pulse-danger { animation: pulse-ring 1.8s ease-out infinite; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fade-up 0.35s ease-out both; }
+
+/* --- Premium details: selection, focus, reduced motion --- */
+::selection {
+  background: var(--color-gold-500);
+  color: var(--color-base-950);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold-400);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+/* --- Homepage choreography (also honors prefers-reduced-motion below) --- */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-rise {
+  animation: hero-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(216, 84, 68, 0.45); }
+  70% { box-shadow: 0 0 0 6px rgba(216, 84, 68, 0); }
+}
+.live-pulse-dot {
+  animation: live-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.reveal {
+  opacity: 0;
+}
+.reveal.is-visible {
+  animation: reveal-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* Children stagger in once their reveal-observed ancestor becomes visible */
+.reveal-child {
+  opacity: 0;
+}
+.reveal.is-visible .reveal-child {
+  animation: reveal-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise, .live-pulse-dot, .reveal.is-visible, .reveal-child, .reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
