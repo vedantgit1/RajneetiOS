@@ -2,6 +2,7 @@ node_modules/
 dist/
 *.local
 .DS_Store
+.vercel
 
 # secrets — never commit real API keys
 app/server/.env
