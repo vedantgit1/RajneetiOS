@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useProfile } from "../context/ProfileContext";
+import { GoogleLoginButton } from "../components/GoogleLoginButton";
 import { useCountUp } from "../hooks/useCountUp";
 import {
   Shield,
@@ -562,6 +563,8 @@ export default function Homepage() {
           </nav>
 
           <div className="flex items-center gap-3">
+            <GoogleLoginButton variant="navbar" />
+
             <button
               onClick={() => setIsSwitcherOpen(!isSwitcherOpen)}
               className="hidden sm:flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11.5px] font-medium text-amber-300 hover:bg-amber-500/20"

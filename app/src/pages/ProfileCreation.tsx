@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useProfile } from "../context/ProfileContext";
+import { useAuth } from "../context/AuthContext";
+import { GoogleLoginButton } from "../components/GoogleLoginButton";
 import {
   emptyProfile,
   LANGUAGE_OPTIONS,
@@ -18,9 +20,21 @@ const STEPS = [
 
 export default function ProfileCreation({ mode = "create" }: { mode?: "create" | "edit" }) {
   const { profile, saveProfile } = useProfile();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<OfficeProfile>(profile ?? emptyProfile);
+
+  // Auto-fill from Google Profile when user logs in via Google
+  useEffect(() => {
+    if (user) {
+      setForm((f) => ({
+        ...f,
+        fullName: f.fullName || user.displayName || "",
+        officeEmail: f.officeEmail || user.email || "",
+      }));
+    }
+  }, [user]);
 
   const update = <K extends keyof OfficeProfile>(key: K, value: OfficeProfile[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -82,6 +96,15 @@ export default function ProfileCreation({ mode = "create" }: { mode?: "create" |
         <div className="glass rounded-2xl p-7">
           {step === 0 && (
             <div className="space-y-4 fade-up">
+              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3.5 text-center">
+                <div className="mb-2 text-[12px] font-medium text-amber-300">
+                  Fast track setup with your Google Account:
+                </div>
+                <div className="flex justify-center">
+                  <GoogleLoginButton label="Auto-fill identity with Google" />
+                </div>
+              </div>
+
               <Field label="Full name">
                 <input
                   value={form.fullName}
