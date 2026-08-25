@@ -20,11 +20,20 @@ npm run server          # API, http://localhost:8787 (separate terminal)
 
 ## Deploying to Vercel
 
-This repo's actual project root is `app/`, not the repo root — Vercel's **Root
-Directory** project setting must be set to `app` (Project Settings → General → Root
-Directory). Note: clicking **Redeploy** on an existing deployment replays that
-deployment's original build snapshot and will *not* pick up a Root Directory change —
-after changing it, trigger a fresh deployment (a new commit/push) rather than redeploying.
+This project deploys from the **repo root** — leave Vercel's Root Directory blank.
+[`vercel.json`](vercel.json) at the root supplies the build command and points the output
+at `app/dist`.
+
+The serverless functions live in [`api/`](api/) **at the repo root**, not in `app/api/`.
+That is not cosmetic: Vercel only turns files under the project root's `/api` into
+functions, so functions under `app/` are never deployed from a root-directory project —
+a rewrite cannot substitute for that, because a rewrite destination is a URL path, not a
+filesystem path. Those root files are 4-line entrypoints; the implementation they share
+with the local Express dev server lives in [`app/api/_lib/`](app/api/_lib/).
+
+Note: clicking **Redeploy** on an existing deployment replays that deployment's original
+build snapshot. After changing project settings, trigger a fresh deployment (a new
+commit/push) rather than redeploying.
 
 Required environment variables (Project Settings → Environment Variables):
 
@@ -36,10 +45,6 @@ Required environment variables (Project Settings → Environment Variables):
 
 Do not set `PORT` on Vercel — that's only used by the local Express dev server.
 
-There is deliberately no `vercel.json` at the repo root: the serverless functions live in
-`app/api/`, so Vercel must treat `app/` as the project root for them to be deployed at all.
-Routing config lives in [`app/vercel.json`](app/vercel.json).
-
 If a Gemini model name is ever retired, the API does not break — it falls back through a
 chain of alternatives and, failing that, asks the API which models the key can actually
 call and uses the closest match.
@@ -48,7 +53,10 @@ call and uses the closest match.
 
 - `app/src/` — React frontend (pages, components, hooks)
 - `app/server/` — local-only Express dev server
-- `app/api/` — Vercel serverless functions (production), sharing logic with the
-  Express server via `app/api/_lib/core.js`
+- `api/` — Vercel serverless function entrypoints (must be at the repo root)
+- `app/api/_lib/` — the actual API implementation, shared by the serverless
+  functions and the Express dev server (`handlers.js` = routes, `core.js` = Gemini
+  and live-news logic)
+- `tests/`, `app/tests/` — `npm test` at the repo root runs both
 - `backups/` — snapshots of earlier versions of key files, kept for reference
 - `STRATEGY.md` — original product strategy document
