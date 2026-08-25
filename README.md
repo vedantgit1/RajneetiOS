@@ -32,8 +32,17 @@ Required environment variables (Project Settings → Environment Variables):
 |---|---|
 | `GEMINI_API_KEY` | Your Gemini API key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey) — starts with `AIzaSy` |
 | `GEMINI_MODEL` | `gemini-3.5-flash` (optional — this is already the code default) |
+| `GEMINI_CLASSIFY_MODEL` | `gemini-3.5-flash-lite` (optional — fast model used to classify news headlines) |
 
 Do not set `PORT` on Vercel — that's only used by the local Express dev server.
+
+There is deliberately no `vercel.json` at the repo root: the serverless functions live in
+`app/api/`, so Vercel must treat `app/` as the project root for them to be deployed at all.
+Routing config lives in [`app/vercel.json`](app/vercel.json).
+
+If a Gemini model name is ever retired, the API does not break — it falls back through a
+chain of alternatives and, failing that, asks the API which models the key can actually
+call and uses the closest match.
 
 ## Structure
 

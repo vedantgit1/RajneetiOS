@@ -9,7 +9,9 @@
     "server:watch": "node --watch server/index.js",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node tests/unit.test.mjs",
+    "test:api": "node tests/api.e2e.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.11.0",

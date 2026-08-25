@@ -1,5 +1,4 @@
-import { apiKey, MODEL } from "./_lib/core.js";
+import { healthHandler } from "./_lib/handlers.js";
+import { createHandler } from "./_lib/vercel.js";
 
-export default function handler(_req, res) {
-  res.status(200).json({ ok: true, model: MODEL, configured: Boolean(apiKey) });
-}
+export default createHandler("GET", healthHandler);
