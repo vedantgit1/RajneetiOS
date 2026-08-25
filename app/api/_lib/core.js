@@ -186,6 +186,11 @@ function scoreModel(name, wantLite) {
   return score;
 }
 
+// Models that answer a thinkingConfig with a 400. Remembered for the life of
+// the process so only the first call ever pays the rejected round-trip —
+// gemini-3.5-flash-lite costs ~0.9s on that failure, on every request.
+const thinkingUnsupported = new Set();
+
 // Resolved-name memo: once we learn "gemini-3.5-flash" doesn't exist and
 // "gemini-2.5-flash" does, every later request skips straight to the real one.
 const resolvedModels = new Map();
@@ -245,8 +250,8 @@ export async function generateWithRetry(contents, config, preferredModel = MODEL
   // Older models reject thinkingConfig outright; if one does, the same call
   // is retried without it rather than being written off as a dead model.
   const budget = wantLite ? CLASSIFY_THINKING_BUDGET : ASK_THINKING_BUDGET;
-  let effectiveConfig =
-    config?.thinkingConfig || !Number.isFinite(budget)
+  const withThinking = (model) =>
+    config?.thinkingConfig || !Number.isFinite(budget) || thinkingUnsupported.has(model)
       ? config
       : { ...(config ?? {}), thinkingConfig: { thinkingBudget: budget } };
 
@@ -257,6 +262,9 @@ export async function generateWithRetry(contents, config, preferredModel = MODEL
   for (const model of chain) {
     for (let attempt = 0; attempt < 2; attempt++) {
       if (attempt) await sleep(700);
+      // Per-model, so a rejection by one model doesn't disable thinking on
+      // the next one in the chain.
+      const effectiveConfig = withThinking(model);
       try {
         const response = await callModel(model, contents, effectiveConfig);
         const text = typeof response?.text === "string" ? response.text : (response?.text ?? "");
@@ -268,8 +276,7 @@ export async function generateWithRetry(contents, config, preferredModel = MODEL
         // or by switching models — stop immediately and report it.
         if (isAuthError(err) || isQuotaError(err)) throw err;
         if (isThinkingRejection(err) && effectiveConfig?.thinkingConfig) {
-          const { thinkingConfig: _dropped, ...rest } = effectiveConfig;
-          effectiveConfig = rest;
+          thinkingUnsupported.add(model);
           attempt--; // same model, one more go without thinkingConfig
           continue;
         }
@@ -287,7 +294,7 @@ export async function generateWithRetry(contents, config, preferredModel = MODEL
     const discovered = await discoverModel(preferredModel, wantLite);
     if (discovered && !chain.includes(discovered)) {
       try {
-        const response = await callModel(discovered, contents, effectiveConfig);
+        const response = await callModel(discovered, contents, withThinking(discovered));
         const text = typeof response?.text === "string" ? response.text : (response?.text ?? "");
         resolvedModels.set(preferredModel, discovered);
         return { text, model: discovered };
