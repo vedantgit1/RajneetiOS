@@ -1,6 +1,23 @@
 // Thin Vercel (Node runtime) adapter around the framework-agnostic handlers
 // in _lib/handlers.js.
 
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 30;
+const rateBuckets = new Map();
+
+function rateLimited(req) {
+  const fwd = req?.headers?.["x-forwarded-for"];
+  const ip = (Array.isArray(fwd) ? fwd[0] : String(fwd || "")).split(",")[0].trim() || "local";
+  const now = Date.now();
+  const entry = rateBuckets.get(ip);
+  if (!entry || now > entry.resetAt) {
+    rateBuckets.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_MAX;
+}
+
 function send(res, result) {
   for (const [key, value] of Object.entries(result.headers ?? {})) res.setHeader(key, value);
   res.status(result.status).json(result.body);
@@ -21,6 +38,9 @@ export function createHandler(method, run) {
     if (req.method !== method) {
       res.setHeader("Allow", `${method}, OPTIONS`);
       return res.status(405).json({ error: `Method not allowed. Use ${method}.` });
+    }
+    if (rateLimited(req)) {
+      return res.status(429).json({ error: "Rate limit exceeded. Try again in a minute." });
     }
 
     let input;
